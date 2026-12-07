@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10141c">
+    <title>Vibe Lab — Web Vibration API</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #10141c;
+            color: #f4f6fb;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --muted: #9aa5b7;
+            --line: #2a3241;
+            --accent: #bdff72;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 20px;
+            background:
+                radial-gradient(ellipse at 50% -20%, #26364a 0, transparent 55%),
+                #10141c;
+        }
+
+        main {
+            width: min(100%, 620px);
+            margin: 0 auto;
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 0.75rem;
+            font-weight: 750;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 12px 0 10px;
+            font-size: clamp(2.4rem, 9vw, 4rem);
+            letter-spacing: -0.07em;
+            line-height: 1;
+        }
+
+        h1 span { color: var(--accent); }
+
+        .intro {
+            max-width: 490px;
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .panel {
+            margin-top: 32px;
+            padding: clamp(20px, 5vw, 30px);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: rgb(25 31 42 / 88%);
+            box-shadow: 0 24px 80px rgb(0 0 0 / 22%);
+        }
+
+        label, .section-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .hint {
+            margin: -3px 0 14px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+
+        input {
+            width: 100%;
+            min-height: 58px;
+            padding: 0 16px;
+            border: 1px solid #394355;
+            border-radius: 11px;
+            outline: none;
+            background: #111721;
+            color: #fff;
+            font: 600 1.05rem ui-monospace, SFMono-Regular, Menlo, monospace;
+            transition: border-color 150ms, box-shadow 150ms;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgb(189 255 114 / 12%);
+        }
+
+        input[aria-invalid="true"] { border-color: #ff8585; }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        button {
+            min-height: 44px;
+            padding: 0 15px;
+            border: 1px solid #394355;
+            border-radius: 10px;
+            background: #202837;
+            color: #e8ecf4;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: transform 120ms, background 120ms, border-color 120ms;
+        }
+
+        button:hover { border-color: #66748a; background: #293447; }
+        button:active { transform: scale(0.98); }
+        button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .actions button { min-height: 52px; }
+
+        .play {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #17200d;
+        }
+
+        .play:hover { border-color: #d3ff9f; background: #d3ff9f; }
+
+        .status {
+            min-height: 48px;
+            margin: 18px 0 0;
+            padding: 13px 15px;
+            border-radius: 10px;
+            background: #111721;
+            color: var(--muted);
+            font-size: 0.86rem;
+            line-height: 1.55;
+        }
+
+        .status[data-state="success"] { color: var(--accent); }
+        .status[data-state="error"] { color: #ff9a9a; }
+
+        .divider {
+            height: 1px;
+            margin: 24px 0;
+            border: 0;
+            background: var(--line);
+        }
+
+        .compatibility {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            line-height: 1.6;
+        }
+
+        .compatibility::before {
+            flex: 0 0 8px;
+            width: 8px;
+            height: 8px;
+            margin-top: 6px;
+            border-radius: 50%;
+            background: #f4bf62;
+            content: "";
+        }
+
+        .compatibility[data-supported="true"]::before { background: var(--accent); }
+
+        footer {
+            margin-top: 22px;
+            color: #758093;
+            font-size: 0.77rem;
+            line-height: 1.65;
+        }
+
+        @media (max-width: 420px) {
+            body { padding: 32px 16px; }
+            .actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="eyebrow">A tiny haptics playground</div>
+        <h1>Vibe <span>Lab</span></h1>
+        <p class="intro">数字を入力して、スマートフォンの振動パターンを試してみましょう。</p>
+
+        <section class="panel" aria-labelledby="pattern-label">
+            <label id="pattern-label" for="pattern">振動パターン（ミリ秒）</label>
+            <p class="hint" id="pattern-hint">「振動, 休止, 振動…」の順に入力します。カンマまたはスペースで区切ってください。</p>
+            <input
+                id="pattern"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                spellcheck="false"
+                value="200, 100, 200"
+                aria-describedby="pattern-hint"
+                aria-invalid="false"
+            >
+
+            <div class="examples" aria-label="パターン例">
+                <button type="button" data-pattern="100">短く1回</button>
+                <button type="button" data-pattern="200, 100, 200">トントン</button>
+                <button type="button" data-pattern="500, 200, 100, 100, 500">SOS風</button>
+            </div>
+
+            <div class="actions">
+                <button class="play" id="play" type="button">▶　振動する</button>
+                <button id="stop" type="button">■　停止</button>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite">パターンを入力するか、例を選んでください。</p>
+
+            <hr class="divider">
+            <div class="compatibility" id="compatibility" role="status">
+                Web Vibration API の対応状況を確認しています。
+            </div>
+        </section>
+
+        <footer>
+            実際に振動するには、対応ブラウザーを搭載したスマートフォンで開いてください。端末やブラウザーの設定によっては動作しない場合があります。振動は「停止」ボタンでいつでも止められます。
+        </footer>
+    </main>
+
+    <script>
+        const patternInput = document.querySelector("#pattern");
+        const status = document.querySelector("#status");
+        const compatibility = document.querySelector("#compatibility");
+
+        const vibrationSupported = typeof navigator.vibrate === "function";
+        compatibility.dataset.supported = String(vibrationSupported);
+        compatibility.textContent = vibrationSupported
+            ? "このブラウザーは API に対応しています。端末が振動しない場合は、スマートフォンの設定も確認してください。"
+            : "このブラウザーは Vibration API に対応していません。対応するスマートフォンのブラウザーでお試しください。";
+
+        function setStatus(message, state = "") {
+            status.textContent = message;
+            status.dataset.state = state;
+        }
+
+        function parsePattern(value) {
+            const parts = value.trim().split(/[\s,]+/);
+            if (!value.trim() || parts.length > 50 || parts.some(part => !/^\d+$/.test(part))) {
+                return null;
+            }
+
+            const durations = parts.map(Number);
+            if (durations.some(duration => duration > 10000) || durations.reduce((sum, duration) => sum + duration, 0) > 60000) {
+                return null;
+            }
+            return durations;
+        }
+
+        document.querySelectorAll("[data-pattern]").forEach(button => {
+            button.addEventListener("click", () => {
+                patternInput.value = button.dataset.pattern;
+                patternInput.setAttribute("aria-invalid", "false");
+                setStatus("パターンをセットしました。振動するボタンを押してください。");
+            });
+        });
+
+        document.querySelector("#play").addEventListener("click", () => {
+            const durations = parsePattern(patternInput.value);
+            if (!durations) {
+                patternInput.setAttribute("aria-invalid", "true");
+                setStatus("0〜10,000 msの整数をカンマまたはスペースで区切って入力してください（最大50個、合計60,000 ms）。", "error");
+                patternInput.focus();
+                return;
+            }
+            patternInput.setAttribute("aria-invalid", "false");
+
+            if (!vibrationSupported) {
+                setStatus("このブラウザーでは振動できません。対応するスマートフォンのブラウザーでお試しください。", "error");
+                return;
+            }
+
+            try {
+                if (navigator.vibrate(durations)) {
+                    setStatus(`再生中：${durations.join(" → ")} ms`, "success");
+                } else {
+                    setStatus("振動を開始できませんでした。端末・ブラウザーの対応状況や設定を確認してください。", "error");
+                }
+            } catch (error) {
+                setStatus(`振動を開始できませんでした: ${error.message}`, "error");
+            }
+        });
+
+        document.querySelector("#stop").addEventListener("click", () => {
+            if (!vibrationSupported) {
+                setStatus("このブラウザーでは振動を停止できません。", "error");
+                return;
+            }
+            try {
+                navigator.vibrate(0);
+                setStatus("振動を停止しました。");
+            } catch (error) {
+                setStatus(`振動を停止できませんでした: ${error.message}`, "error");
+            }
+        });
+
+        patternInput.addEventListener("input", () => {
+            patternInput.setAttribute("aria-invalid", "false");
+        });
+    </script>
+</body>
+</html>
